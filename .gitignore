@@ -1,0 +1,7 @@
+﻿# Compiled Java classes & build folders
+out/
+target/
+build/
+*.class
+# Runtime test data (keep the folder, ignore local test records)
+data/*.txt
