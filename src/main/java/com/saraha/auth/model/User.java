@@ -1,4 +1,32 @@
 ﻿package com.saraha.auth.model;
 
 public class User {
+    private String userId;
+    private String userName;
+    private String pass;
+
+    public User(String userId, String userName, String pass) {
+        this.userId = userId;
+        this.userName = userName;
+        this.pass = pass;
+    }
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public String getPass() {
+        return pass;
+    }
+    public String toFileLine() {
+        return userId + "|~|" + userName + "|~|" + pass;
+    }
+    public static User fromFileLine(String line) {
+        String[] parts = line.split("\\|~\\|");
+        return new User(parts[0], parts[1], parts[2]);
+    }
 }
