@@ -1,4 +1,6 @@
-﻿# Compiled Java classes & build folders
+﻿# IntelliJ IDEA
+.idea/
+# Compiled Java classes & build folders
 out/
 target/
 build/
