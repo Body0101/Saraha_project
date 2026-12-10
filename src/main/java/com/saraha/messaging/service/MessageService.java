@@ -1,4 +1,4 @@
-﻿package com.saraha.messaging.service;
+package com.saraha.messaging.service;
 
 public class MessageService {
 }

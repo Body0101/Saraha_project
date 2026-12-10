@@ -1,4 +1,4 @@
-﻿package com.saraha.infrastructure.memory;
+package com.saraha.infrastructure.memory;
 
 import com.saraha.auth.model.User;
 import com.saraha.contacts.model.Contact;
@@ -24,7 +24,7 @@ public class DataManager {
     public void addUser(User user) {
         if (user == null) return;
         usersById.put(user.getUserId(), user);
-        usersByUserName.put(user.getUserName(), user);
+        usersByUserName.put(user.getUserName().toLowerCase(), user);
     }
 
     public User getUserById(String userId) {

@@ -1,4 +1,4 @@
-﻿package com.saraha.ui;
+package com.saraha.ui;
 
 public class ConsoleMenu {
 }

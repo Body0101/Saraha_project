@@ -1,4 +1,6 @@
-﻿package com.saraha.auth.model;
+package com.saraha.auth.model;
+
+import java.util.regex.Pattern;
 
 public class User {
     private String userId;
@@ -26,7 +28,7 @@ public class User {
         return userId + "|~|" + userName + "|~|" + pass;
     }
     public static User fromFileLine(String line) {
-        String[] parts = line.split("\\|~\\|");
+        String[] parts = line.split(Pattern.quote("|~|"));
         return new User(parts[0], parts[1], parts[2]);
     }
 }

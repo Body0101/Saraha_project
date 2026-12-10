@@ -1,4 +1,4 @@
-﻿package com.saraha.infrastructure.util;
+package com.saraha.infrastructure.util;
 import java.util.UUID;
 
 public class IdGenerator {

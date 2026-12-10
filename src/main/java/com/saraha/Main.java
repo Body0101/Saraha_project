@@ -1,4 +1,4 @@
-﻿package com.saraha;
+package com.saraha;
 
 public class Main {
 }

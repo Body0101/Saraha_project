@@ -1,4 +1,4 @@
-﻿package com.saraha.contacts.service;
+package com.saraha.contacts.service;
 
 public class ContactService {
 }

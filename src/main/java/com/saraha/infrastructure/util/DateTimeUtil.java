@@ -1,4 +1,4 @@
-﻿package com.saraha.infrastructure.util;
+package com.saraha.infrastructure.util;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;

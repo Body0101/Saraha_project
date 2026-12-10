@@ -1,4 +1,6 @@
-﻿package com.saraha.messaging.model;
+package com.saraha.messaging.model;
+
+import java.util.regex.Pattern;
 
 public class Message {
     private String messageId;
@@ -37,11 +39,12 @@ public class Message {
 
     public String toFileLine() {
         String safeContent = content.replace("\n", "\\n");
+        
         return messageId + "|~|" + senderId + "|~|" + receiverId + "|~|" + safeContent + "|~|" + timestamp;
     }
 
     public static Message fromFileLine(String line) {
-        String[] parts = line.split("\\|~\\|");
+        String[] parts = line.split(Pattern.quote("|~|"));
         String originalContent = parts[3].replace("\\n", "\n");
         return new Message(parts[0], parts[1], parts[2], originalContent, parts[4]);
     }
