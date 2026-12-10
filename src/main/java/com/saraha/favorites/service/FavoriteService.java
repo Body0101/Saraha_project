@@ -1,4 +1,4 @@
-﻿package com.saraha.favorites.service;
+package com.saraha.favorites.service;
 
 import com.saraha.auth.model.User;
 import com.saraha.infrastructure.memory.DataManager;
@@ -33,7 +33,7 @@ public class FavoriteService {
         if (favorites.contains(message)) return false;
         return favorites.offer(message);
     }
-    public Message removeMessage(String userId){
+    public Message removeOldestFavorite(String userId){
         if (userId == null) return null;
         Queue<Message> favorites = dataManager.getFavoritesForUser(userId);
         return favorites.poll();

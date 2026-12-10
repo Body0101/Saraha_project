@@ -1,4 +1,6 @@
-﻿package com.saraha.contacts.model;
+package com.saraha.contacts.model;
+
+import java.util.regex.Pattern;
 
 public class Contact {
     private String ownerUserId;
@@ -20,7 +22,7 @@ public class Contact {
         return ownerUserId + "|~|" + contactUserId;
     }
     public static Contact fromFileLine(String line) {
-        String[] parts = line.split("\\|~\\|");
+        String[] parts = line.split(Pattern.quote("|~|"));
         return new Contact(parts[0], parts[1]);
     }
 }
