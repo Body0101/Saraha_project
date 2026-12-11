@@ -29,6 +29,9 @@ public class User {
     }
     public static User fromFileLine(String line) {
         String[] parts = line.split(Pattern.quote("|~|"));
+        if (parts.length != 3) {
+            return null;
+        }
         return new User(parts[0], parts[1], parts[2]);
     }
 }
