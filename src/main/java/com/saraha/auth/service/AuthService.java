@@ -48,4 +48,7 @@ public class AuthService {
     public User getUser(String userId) {
         return dataManager.getUserById(userId);
     }
+    public boolean deleteAccount(String userId) {
+    return dataManager.removeUser(userId);
+}
 }
