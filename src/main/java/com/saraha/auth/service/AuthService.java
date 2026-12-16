@@ -20,7 +20,8 @@ public class AuthService {
 
         if (userName.contains("|~|") || pass.contains("|~|")
                 || userName.contains("\n") || pass.contains("\n")
-                || userName.contains("\r") || pass.contains("\r")) {
+                || userName.contains("\r") || pass.contains("\r")
+                || userName.equals(userName.toLowerCase())) {
             return null;
         }
         if (dataManager.isUserNameTaken(userName)) {
