@@ -1,13 +1,11 @@
 package com.saraha.auth.service;
 import com.saraha.auth.model.User;
 import com.saraha.infrastructure.memory.DataManager;
-import com.saraha.infrastructure.storage.FileManager;
+import com.saraha.infrastructure.util.IdGenerator;
 public class AuthService {
     private DataManager dataManager;
-    private FileManager fileManager;
-    public AuthService(DataManager dataManager, FileManager fileManager) {
+    public AuthService(DataManager dataManager) {
         this.dataManager = dataManager;
-        this.fileManager = fileManager;
     }
 
     public User register(String userName, String pass) {
@@ -28,10 +26,9 @@ public class AuthService {
         if (dataManager.isUserNameTaken(userName)) {
             return null;
         }
-        String userId = generateUserId();
+        String userId = IdGenerator.generateUserId();
         User user = new User(userId, userName, pass);
         dataManager.addUser(user);
-        fileManager.saveAllData();
         return user;
     }
     public User login(String userName, String pass) {
@@ -47,13 +44,6 @@ public class AuthService {
             return user;
         }
         return null;
-    }
-    private String generateUserId() {
-        int id = 1001;
-        while (dataManager.getUserById("U" + id) != null) {
-            id++;
-        }
-        return "U" + id;
     }
     public User getUser(String userId) {
         return dataManager.getUserById(userId);
