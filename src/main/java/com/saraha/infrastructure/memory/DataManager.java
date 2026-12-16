@@ -44,7 +44,34 @@ public class DataManager {
     public Collection<User> getAllUsers() {
         return Collections.unmodifiableCollection(usersById.values());
     }
-
+    public boolean removeUser(String userId) {
+if (userId == null) {
+    return false;
+}
+User user = usersById.get(userId);
+if (user == null) {
+    return false;
+}
+userContacts.remove(userId);
+for (List<Contact> contacts : userContacts.values()) {
+    contacts.removeIf(contact ->
+            userId.equals(contact.getContactUserId()));
+}
+List<Message> messagesToRemove = new ArrayList<>();
+for (Message message : allMessages) {
+    if (userId.equals(message.getSenderId())
+            || userId.equals(message.getReceiverId())) {
+        messagesToRemove.add(message);
+    }
+}
+for (Message message : messagesToRemove) {
+    removeMessage(message);
+}
+userFavorites.remove(userId);
+usersById.remove(userId);
+usersByUserName.remove(user.getUserName().toLowerCase());
+return true;
+}
     /**
      * Section Message and represent with message objects.
      */
