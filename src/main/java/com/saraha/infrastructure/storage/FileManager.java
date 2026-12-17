@@ -7,6 +7,7 @@ import com.saraha.messaging.model.Message;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
@@ -18,6 +19,7 @@ public class FileManager {
     private static final String MESSAGES_FILE = "data/messages.txt";
     private static final String CONTACTS_FILE = "data/contacts.txt";
     private static final String FAVORITES_FILE = "data/favorites.txt";
+    private static final String BLOCKS_FILE = "data/blocks.txt";
     private static final String DELIMITER = "|~|";
     private DataManager dataManager;
 
@@ -28,26 +30,31 @@ public class FileManager {
     /// Main and Visible Methods
     //*  Loading
     public void saveAllData() {
-        ensureDataDirectoryExists();
+        isDataDirectoryExists();
         saveUsers();
         saveMessages();
         saveContacts();
         saveFavorites();
+        saveBlocks();
     }
+
 
     //* Saving
 
-    public void loadAllData() {
-        ensureDataDirectoryExists();
+    public void loadAllData(DataManager dataManager) {
+        isDataDirectoryExists();
         loadUsers();
         loadMessages();
         loadContacts();
         loadFavorites();
+        loadBlocks();
     }
+
+
 
     /// Helper Methods to ensure Exiting files and folders
 
-    private void ensureDataDirectoryExists() {
+    private void isDataDirectoryExists() {
         File dir = new File(DATA_DIR);
         if (!dir.exists()) {
             dir.mkdirs();
@@ -139,6 +146,28 @@ public class FileManager {
 
     }
 
+    private void loadBlocks() {
+        File file = getFileIfExists(BLOCKS_FILE);
+        if (file == null) return;
+        try (BufferedReader reader = new BufferedReader(new FileReader(file, StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.trim().isEmpty()) continue;
+                String[] parts = line.split(Pattern.quote(DELIMITER));
+                if (parts.length == 2) {
+                    String blockerId = parts[0].trim();
+                    String blockedId = parts[1].trim();
+                    if (dataManager.getUserById(blockerId) != null
+                            && dataManager.getUserById(blockedId) != null) {
+                        dataManager.addBlock(blockerId, blockedId);
+                    }
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Error loading blocks: " + e.getMessage());
+        }
+    }
+
     /// Divide and Conquer (Saving Methods)
 
 
@@ -168,8 +197,8 @@ public class FileManager {
     private void saveContacts() {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(CONTACTS_FILE, StandardCharsets.UTF_8))) {
             Map<String, List<Contact>> allContacts = dataManager.getAllUserContactsMap();
-            for(List<Contact> contacts : allContacts.values()){
-                for (Contact contact : contacts){
+            for (List<Contact> contacts : allContacts.values()) {
+                for (Contact contact : contacts) {
                     writer.write(contact.toFileLine());
                     writer.newLine();
                 }
@@ -182,7 +211,7 @@ public class FileManager {
     private void saveFavorites() {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(FAVORITES_FILE, StandardCharsets.UTF_8))) {
             Map<String, Queue<Message>> allFavorites = dataManager.getAllUserFavoritesMap();
-            for (Map.Entry<String, Queue<Message>> entry: allFavorites.entrySet()){
+            for (Map.Entry<String, Queue<Message>> entry : allFavorites.entrySet()) {
                 String userId = entry.getKey();
                 for (Message message : entry.getValue()) {
                     writer.write(userId + DELIMITER + message.getMessageId());
@@ -191,6 +220,22 @@ public class FileManager {
             }
         } catch (IOException e) {
             System.out.println("Error saving favorites: " + e.getMessage());
+        }
+    }
+
+    private void saveBlocks() {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(BLOCKS_FILE, StandardCharsets.UTF_8))) {
+            Map<String, HashSet<String>> allBlocks = dataManager.getAllBlocks();
+            for (String blockerId : allBlocks.keySet()) {
+                HashSet<String> blockedSet = allBlocks.get(blockerId);
+                if (blockedSet == null) continue;
+                for (String blockedId : blockedSet) {
+                    writer.write(blockerId + DELIMITER + blockedId);
+                    writer.newLine();
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Error saving blocks: " + e.getMessage());
         }
     }
 
