@@ -1,6 +1,7 @@
 package com.saraha;
 import com.saraha.auth.model.User;
 import com.saraha.auth.service.AuthService;
+import com.saraha.blocks.service.BlocksService;
 import com.saraha.infrastructure.memory.DataManager;
 import com.saraha.infrastructure.storage.FileManager;
 import java.util.Scanner;
@@ -8,8 +9,9 @@ public class Main {
     public static void main(String[] args) {
         DataManager dataManager = new DataManager();
         FileManager fileManager = new FileManager(dataManager);
-        fileManager.loadAllData();
-        AuthService authService = new AuthService(dataManager, fileManager);
+       fileManager.loadAllData(dataManager);
+AuthService authService = new AuthService(dataManager);
+BlocksService blocksService = new BlocksService(dataManager);
         Scanner input = new Scanner(System.in);
         System.out.println("================================");
         System.out.println("       WELCOME TO SARAHA");
@@ -31,6 +33,7 @@ public class Main {
                     User newUser = authService.register(newUserName, newPass);
                     if (newUser != null) {
                         System.out.println("\nAccount created successfully!");
+                        fileManager.saveAllData();
                         System.out.println("User ID: " + newUser.getUserId());
                         System.out.println("Username: " + newUser.getUserName());
                     } else {
@@ -45,11 +48,83 @@ public class Main {
                     System.out.print("Enter password: ");
                     String pass = input.nextLine();
                     User loggedUser = authService.login(userName, pass);
-                    if (loggedUser != null) {
-                        System.out.println("\nLogin successful!");
-                        System.out.println("Welcome, " + loggedUser.getUserName());
-                        System.out.println("Your ID: " + loggedUser.getUserId());
+if (loggedUser != null) {
+    System.out.println("\nLogin successful!");
+    System.out.println("Welcome, " + loggedUser.getUserName());
+    System.out.println("Your ID: " + loggedUser.getUserId());
+    boolean loggedIn = true;
+    while (loggedIn) {
+        System.out.println("\n--- USER MENU ---");
+        System.out.println("1. Block User");
+        System.out.println("2. Unblock User");
+        System.out.println("3. View Blocked Users");
+        System.out.println("4. Delete Account");
+        System.out.println("0. Logout");
+        System.out.print("\nChoose an option: ");
+        String userChoice = input.nextLine();
+        switch (userChoice) {
+            case "1":
+                System.out.print("Enter user ID to block: ");
+                String blockedId = input.nextLine().trim();
+                boolean blocked = blocksService.blockUser(
+                        loggedUser.getUserId(), blockedId);
+                if (blocked) {
+                    System.out.println("User blocked successfully!");
+                    fileManager.saveAllData();
+                } else {
+                    System.out.println("Could not block this user.");
+                }
+                break;
+            case "2":
+                System.out.print("Enter user ID to unblock: ");
+                String unblockId = input.nextLine().trim();
+                boolean unblocked = blocksService.unBlockUser(
+                        loggedUser.getUserId(), unblockId);
+                if (unblocked) {
+                    System.out.println("User unblocked successfully!");
+                    fileManager.saveAllData();
+                } else {
+                    System.out.println("User is not blocked.");
+                }
+                break;
+            case "3":
+                System.out.println("\n--- BLOCKED USERS ---");
+                for (String id : blocksService.getBlockedUsers(
+                        loggedUser.getUserId())) {
+                    User blockedUser = authService.getUser(id);
+                    if (blockedUser != null) {
+                        System.out.println(
+                                blockedUser.getUserName() + " - " + id);
+                    }
+                }
+                break;
+            case "4":
+                System.out.print(
+                        "Are you sure you want to delete your account? (yes/no): ");
+                String confirm = input.nextLine();
+                if (confirm.equalsIgnoreCase("yes")) {
+                    boolean deleted = authService.deleteAccount(
+                            loggedUser.getUserId());
+                    if (deleted) {
+                        fileManager.saveAllData();
+                        System.out.println("Account deleted successfully!");
+                        loggedIn = false;
                     } else {
+                        System.out.println("Account deletion failed.");
+                    }
+                }
+                break;
+            case "0":
+                loggedIn = false;
+                System.out.println("Logged out successfully!");
+                break;
+            default:
+                System.out.println("Invalid option. Try again.");
+        }
+    }
+} else {
+    System.out.println("\nInvalid username or password.");
+}
                         System.out.println("\nInvalid username or password.");
                     }
                     break;
@@ -65,4 +140,3 @@ public class Main {
         input.close();
     }
 }
-// fuck you abdooooooooooooooooooooooooooooooooooooooooo
